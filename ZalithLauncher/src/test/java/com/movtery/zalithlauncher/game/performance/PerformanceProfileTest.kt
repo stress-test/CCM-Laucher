@@ -47,24 +47,38 @@ class PerformanceProfileTest {
     @Test fun restoreAndKeepUserEdits() = withBackup { journal ->
         val original = mapOf("renderDistance" to "16", "key_key.jump" to "key.keyboard.r", "lang" to "vi_vn", "clouds" to "true")
         val now = original.toMutableMap()
-        VideoOverrides.prepare(journal, max, now)
+        VideoOverrides.prepare(journal, max, now).invoke()
         assertEquals("3", now["renderDistance"])
         val first = now.toMap()
-        VideoOverrides.prepare(journal, max, now)
+        VideoOverrides.prepare(journal, max, now).invoke()
         assertEquals(first, now)
-        VideoOverrides.prepare(journal, PerformanceProfile.FAST, now)
+        VideoOverrides.prepare(journal, PerformanceProfile.FAST, now).invoke()
         assertEquals("5", now["renderDistance"])
         now["particles"] = "0"
-        VideoOverrides.prepare(journal, PerformanceProfile.BALANCED, now)
+        VideoOverrides.prepare(journal, PerformanceProfile.BALANCED, now).invoke()
         assertEquals("8", now["renderDistance"])
         assertEquals("true", now["clouds"])
-        VideoOverrides.prepare(journal, PerformanceProfile.ORIGINAL, now)
+        VideoOverrides.prepare(journal, PerformanceProfile.ORIGINAL, now).invoke()
         assertEquals(original + ("particles" to "0"), now)
+    }
+
+    @Test fun interruptedChangeCanRestoreEitherOptionsFile() = withBackup { journal ->
+        val initial = mapOf("renderDistance" to "16", "particles" to "0", "lang" to "vi_vn")
+        for (afterWrite in listOf(false, true)) {
+            val now = initial.toMutableMap()
+            VideoOverrides.prepare(journal, max, now).invoke()
+            val lastSaved = now.toMutableMap()
+            VideoOverrides.prepare(journal, PerformanceProfile.FAST, now) // simulate crash before completion
+            val recovered = if (afterWrite) now else lastSaved
+            VideoOverrides.prepare(journal, PerformanceProfile.ORIGINAL, recovered).invoke()
+            assertEquals(initial, recovered)
+            assertFalse(journal.exists())
+        }
     }
 
     @Test fun manualModeHasNoSideEffects() = withBackup { journal ->
         val now = mutableMapOf("custom" to "mod:unrelated")
-        VideoOverrides.prepare(journal, PerformanceProfile.ORIGINAL, now)
+        VideoOverrides.prepare(journal, PerformanceProfile.ORIGINAL, now).invoke()
         assertEquals(mapOf("custom" to "mod:unrelated"), now)
         assertFalse(journal.exists())
     }

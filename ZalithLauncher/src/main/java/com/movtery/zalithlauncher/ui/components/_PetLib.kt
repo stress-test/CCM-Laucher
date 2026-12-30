@@ -152,6 +152,7 @@ fun PetModelView(
     useGpu: Boolean = true,
     nameTag: String? = null,
     nameTagClearance: Boolean = false,
+    lowPowerPreview: Boolean = false,
 ) {
     val context = LocalContext.current
     val petController = remember(useGpu) {
@@ -184,6 +185,9 @@ fun PetModelView(
     }
     LaunchedEffect(petController, nameTag) {
         petController.setNameTag(nameTag)
+    }
+    LaunchedEffect(petController, lowPowerPreview) {
+        petController.setLowPowerPreview(lowPowerPreview)
     }
     LaunchedEffect(petController, animation, animationSpeed) {
         if (animation != null) {

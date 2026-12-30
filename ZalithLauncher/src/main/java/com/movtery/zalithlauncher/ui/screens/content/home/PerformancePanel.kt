@@ -179,7 +179,8 @@ private fun ProfilePicker(active: PerformanceProfile, dismiss: () -> Unit) {
     val base = previewSize(PerformanceProfile.ORIGINAL)
     val savings = if (base.width == 0 || base.height == 0) 0 else
         (100.0 - 100.0 * size.width * size.height / (base.width.toLong() * base.height)).roundToInt().coerceIn(0, 100)
-    var fps by remember { mutableStateOf(GameUiSettings.showFPS.flow.value) }
+    val initialFps = GameUiSettings.showFPS.flow.value && GameUiSettings.showMenuBall.flow.value
+    var fps by remember { mutableStateOf(initialFps) }
     Dialog(onDismissRequest = dismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
             modifier = Modifier.padding(12.dp).widthIn(max = 550.dp).fillMaxWidth(),
@@ -230,7 +231,10 @@ private fun ProfilePicker(active: PerformanceProfile, dismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                     onClick = {
                         RendererSettings.performanceProfile.save(pending)
-                        GameUiSettings.showFPS.save(fps)
+                        if (fps != initialFps) {
+                            if (fps) GameUiSettings.showMenuBall.save(true)
+                            GameUiSettings.showFPS.save(fps)
+                        }
                         dismiss()
                     }
                 ) { Text(stringResource(R.string.ccm_apply)) }

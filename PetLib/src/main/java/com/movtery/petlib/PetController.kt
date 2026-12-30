@@ -88,6 +88,14 @@ class PetController(
 
     private val nameTagGeneration = AtomicLong(0)
 
+    @Volatile
+    private var previewIntervalNanos = MIN_FRAME_INTERVAL_NANOS
+
+    /** The model preview is independent of the Minecraft surface. */
+    fun setLowPowerPreview(enabled: Boolean) {
+        previewIntervalNanos = if (enabled) MIN_FRAME_INTERVAL_NANOS * 2L else MIN_FRAME_INTERVAL_NANOS
+    }
+
     private var frameCallback: Choreographer.FrameCallback? = null
     // 双缓冲：光栅写后台缓冲，提交展示前台缓冲，锁画布的等待期不再把
     // 光栅时间串联进提交关键路径
@@ -451,9 +459,14 @@ class PetController(
             if (frameCallback != null || released) return@post
             val choreographer = Choreographer.getInstance()
             val callback = object : Choreographer.FrameCallback {
+                private var submittedAt = 0L
                 override fun doFrame(nanos: Long) {
                     if (frameCallback !== this || released) return
-                    if (frameInFlight.compareAndSet(false, true)) {
+                    // Skip redundant render-thread posts on high-refresh displays.
+                    if ((submittedAt == 0L || nanos - submittedAt >= previewIntervalNanos) &&
+                        frameInFlight.compareAndSet(false, true)
+                    ) {
+                        submittedAt = nanos
                         handler.post {
                             try {
                                 renderOneFrame()
@@ -538,7 +551,8 @@ class PetController(
             }
             // 引擎直写像素缓冲，位图为预乘 RGBA，随 SRC 模式整幅覆写画布
             model.render(width, height, startedNanos / 1_000_000_000f, dt, back.pixels)
-            back.bitmap.copyPixelsFromBuffer(ByteBuffer.wrap(back.pixels))
+            back.buffer.rewind()
+            back.bitmap.copyPixelsFromBuffer(back.buffer)
             // 交换：刚完成的帧转为待提交，旧的前台缓冲留给下一轮光栅
             val previousFront = frontBuffer
             frontBuffer = back
@@ -599,6 +613,7 @@ class PetController(
     /** 帧缓冲：引擎渲染结果落入像素缓冲，再原样拷入位图提交 */
     private class FrameBuffer(val bitmap: Bitmap, width: Int, height: Int) {
         val pixels = ByteArray(width * height * 4)
+        val buffer: ByteBuffer = ByteBuffer.wrap(pixels)
     }
 
     companion object {

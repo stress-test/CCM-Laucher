@@ -476,8 +476,14 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     private var magnifierFrame by mutableStateOf<ImageBitmap?>(null)
     private var magnifierFrameVersion by mutableLongStateOf(0L)
 
-    private fun captureMagnifierFrame() {
+    private var lastMagnifierAt = 0L
+
+    private fun captureMagnifierFrame(force: Boolean = false) {
         if (!vmViewModel.inputMagnifierState.isVisible) return
+        // getBitmap performs a synchronous texture readback. Limit this overlay only,
+        // never the game's own frame rate. Refresh immediately when first opened.
+        val now = SystemClock.uptimeMillis()
+        if (!force && now - lastMagnifierAt < 33L) return
         val textureView = gameTextureView ?: return
         val width = textureView.width
         val height = textureView.height
@@ -494,6 +500,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
         }.getOrNull() ?: return
 
         if (magnifierFrame == null) magnifierFrame = captured.asImageBitmap()
+        lastMagnifierAt = now
         magnifierFrameVersion++
     }
 
@@ -1236,7 +1243,12 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
                 }
             )
             LaunchedEffect(vmViewModel.inputMagnifierState.isVisible) {
-                if (vmViewModel.inputMagnifierState.isVisible) captureMagnifierFrame()
+                if (vmViewModel.inputMagnifierState.isVisible) {
+                    captureMagnifierFrame(force = true)
+                } else {
+                    magnifierFrame = null
+                    magnifierBitmap = null
+                }
             }
         }
     }

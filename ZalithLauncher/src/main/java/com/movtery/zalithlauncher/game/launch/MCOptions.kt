@@ -132,17 +132,20 @@ object MCOptions {
             getOptionsFile().takeIf { it.exists() }?.let { file ->
                 try {
                     fileObserver?.stopWatching()
-                    val journal = root?.let {
+                    val finishBackup = root?.let {
                         runCatching {
                             val backup = VideoOverrides.journal(it, version.getGameDir())
                             VideoOverrides.prepare(backup, profile, parameterMap)
-                            backup
                         }.onFailure {
                             Logger.warning(TAG, "Skipping video overrides because the backup is unavailable", it)
                         }.getOrNull()
                     }
-                    if (writeFileAtomically(file) && profile == PerformanceProfile.ORIGINAL) {
-                        journal?.delete()
+                    if (writeFileAtomically(file)) {
+                        runCatching { finishBackup?.invoke() }.onFailure {
+                            Logger.warning(TAG, "Video journal cleanup deferred to next launch", it)
+                        }
+                    } else {
+                        loadInternal()
                     }
                 } finally {
                     fileObserver?.startWatching()

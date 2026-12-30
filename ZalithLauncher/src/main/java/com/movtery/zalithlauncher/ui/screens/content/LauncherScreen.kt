@@ -582,7 +582,8 @@ private fun PetModelContent(
         arm = armModel,
         yaw = yaw,
         lightAzimuth = lightAzimuth,
-        animation = if (lowMotion) null else PetAnimation.Idle,
+        animation = PetAnimation.Idle,
+        lowPowerPreview = lowMotion,
         gazeEnabled = !lowMotion,
         tapReaction = PetTapReaction.Interact,
         dragYaw = false
