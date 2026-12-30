@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.utils
 
+import com.movtery.zalithlauncher.game.performance.PerformanceProfile
+
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -77,9 +79,10 @@ fun computeGameRenderSize(
     rule: ResolutionRule,
     percentage: Int,
     customWidth: Int,
-    customHeight: Int
+    customHeight: Int,
+    profile: PerformanceProfile = PerformanceProfile.ORIGINAL
 ): IntSize {
-    return if (rule == ResolutionRule.CUSTOM) {
+    val base = if (rule == ResolutionRule.CUSTOM) {
         fun fixCustomSide(value: Int, screenSide: Int): Int {
             val sanitized = value.takeIf { it > 0 } ?: screenSide
             return getDisplayFriendlyRes(sanitized.coerceIn(customResolutionRange(screenSide)), 1f)
@@ -95,6 +98,8 @@ fun computeGameRenderSize(
             height = getDisplayFriendlyRes(screenSize.height, scale)
         )
     }
+    val factor = profile.renderFactor(screenSize.width, screenSize.height, base.width, base.height)
+    return IntSize(profile.scaledSide(base.width, factor), profile.scaledSide(base.height, factor))
 }
 
 /**
@@ -106,6 +111,7 @@ fun computeGameRenderSize(screenSize: IntSize): IntSize = computeGameRenderSize(
     percentage = RendererSettings.resolutionRatio.flow.value,
     customWidth = RendererSettings.customResolutionWidth.flow.value,
     customHeight = RendererSettings.customResolutionHeight.flow.value,
+    profile = RendererSettings.performanceProfile.flow.value,
 )
 
 /**
@@ -117,8 +123,9 @@ fun rememberGameRenderSize(screenSize: IntSize): IntSize {
     val percentage = RendererSettings.resolutionRatio.state
     val customWidth = RendererSettings.customResolutionWidth.state
     val customHeight = RendererSettings.customResolutionHeight.state
-    return remember(screenSize, rule, percentage, customWidth, customHeight) {
-        computeGameRenderSize(screenSize, rule, percentage, customWidth, customHeight)
+    val profile = RendererSettings.performanceProfile.state
+    return remember(screenSize, rule, percentage, customWidth, customHeight, profile) {
+        computeGameRenderSize(screenSize, rule, percentage, customWidth, customHeight, profile)
     }
 }
 
@@ -140,13 +147,15 @@ fun rememberGameDisplayLayoutState(screenSize: IntSize): GameDisplayLayoutState 
     val percentage = RendererSettings.resolutionRatio.state
     val customWidth = RendererSettings.customResolutionWidth.state
     val customHeight = RendererSettings.customResolutionHeight.state
-    val layout = remember(screenSize, rule, percentage, customWidth, customHeight) {
+    val profile = RendererSettings.performanceProfile.state
+    val layout = remember(screenSize, rule, percentage, customWidth, customHeight, profile) {
         val renderSize = computeGameRenderSize(
             screenSize = screenSize,
             rule = rule,
             percentage = percentage,
             customWidth = customWidth,
-            customHeight = customHeight
+            customHeight = customHeight,
+            profile = profile
         )
         if (rule == ResolutionRule.CUSTOM) {
             computeGameDisplayLayout(screenSize, renderSize)

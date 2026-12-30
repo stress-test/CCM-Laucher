@@ -43,7 +43,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
@@ -103,13 +102,7 @@ private fun GameBallContent(
     opened: Boolean,
 ) {
     val fps = gameFps()
-    val history = fpsHistory()
-    val fpsMaxValue = fpsMax()
-    val fpsMinValue = fpsMin()
-
-    val showFps = remember(fps) {
-        fps != null
-    }
+    val showFps = fps != null
 
     Row(
         modifier = Modifier.padding(all = 2.dp),
@@ -166,9 +159,9 @@ private fun GameBallContent(
                     //帧率图表
                     FpsChart(
                         modifier = Modifier.padding(end = 4.dp),
-                        history = history,
-                        fpsMax = fpsMaxValue,
-                        fpsMin = fpsMinValue
+                        history = fpsHistory(),
+                        fpsMax = fpsMax(),
+                        fpsMin = fpsMin()
                     )
                 } else {
                     Text(

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ccm_unofficial_version">Unofficial modified version</string>
+    <string name="ccm_welcome">CCM Launcher 2</string>
+    <string name="ccm_choose">Game performance</string>
+    <string name="ccm_original">Manual</string>
+    <string name="ccm_balanced">Balanced</string>
+    <string name="ccm_fast">Fast</string>
+    <string name="ccm_max">Max FPS</string>
+    <string name="ccm_original_info">Use your resolution and restore previous video options.</string>
+    <string name="ccm_balanced_info">Up to 8 chunks. Keep effects and VSync.</string>
+    <string name="ccm_fast_info">Up to 5 chunks. Fewer particles, no clouds or VSync.</string>
+    <string name="ccm_max_info">Up to 3 chunks. Minimal effects, softer image and more heat possible.</string>
+    <string name="ccm_fps">Show FPS in the floating menu</string>
+    <string name="ccm_apply">Apply for next launch</string>
+    <string name="ccm_close">Close</string>
+    <string name="ccm_note">Scale limits apply to both axes. Lower settings are kept. The estimate refers to pixels, not measured FPS.</string>
+    <string name="ccm_estimate">≈ %1$d × %2$d · %3$d%% fewer pixels</string>
+    <string name="ccm_limit">Profile active · ≈ %1$d × %2$d. Choose Manual in the launcher to remove the limit.</string>
+</resources>

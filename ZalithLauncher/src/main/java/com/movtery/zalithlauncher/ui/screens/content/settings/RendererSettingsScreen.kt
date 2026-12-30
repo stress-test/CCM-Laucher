@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.settings
 
+import com.movtery.zalithlauncher.ui.screens.content.home.PerformanceButton
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -109,6 +111,9 @@ fun RendererSettingsScreen(
                 .padding(all = 12.dp),
             isVisible = isVisible
         ) {
+            AnimatedItem { ctx ->
+                PerformanceButton(Modifier.fillMaxWidth().animated(ctx))
+            }
             AnimatedItem { ctx ->
                 SettingsCardColumn(
                     modifier = Modifier

@@ -336,7 +336,9 @@ private fun <E: TitledNavKey> TopBar(
             Crossfade(
                 modifier = Modifier.constrainAs(title) {
                     centerVerticallyTo(parent)
-                    start.linkTo(backCenter.end, margin = 16.dp)
+                    start.linkTo(backCenter.end, margin = 12.dp)
+                    end.linkTo(endButtons.start, margin = 6.dp)
+                    width = androidx.constraintlayout.compose.Dimension.fillToConstraints
                 },
                 targetState = parentRes to childRes
             ) { (parent, child) ->
@@ -346,12 +348,17 @@ private fun <E: TitledNavKey> TopBar(
 
                 if (parent == null) {
                     if (festivals.isEmpty()) {
-                        Text(
-                            text = BuildKeys.LAUNCHER_IDENTIFIER,
-                            style = style,
-                            softWrap = softWarp,
-                            maxLines = maxLines
-                        )
+                        Column {
+                            Text(
+                                text = BuildKeys.LAUNCHER_NAME,
+                                style = MaterialTheme.typography.titleSmall,
+                                softWrap = false, maxLines = 1
+                            )
+                            Text(
+                                text = stringResource(R.string.ccm_unofficial_version),
+                                style = MaterialTheme.typography.labelSmall, maxLines = 1
+                            )
+                        }
                     } else {
                         FestivalTitleText(
                             festivals = festivals,

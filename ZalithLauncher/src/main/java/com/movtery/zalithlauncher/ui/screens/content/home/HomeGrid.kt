@@ -18,6 +18,10 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.home
 
+import com.movtery.zalithlauncher.game.version.installed.Version
+import com.movtery.zalithlauncher.game.performance.PerformanceProfile
+import com.movtery.zalithlauncher.setting.RendererSettings
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -89,6 +93,8 @@ private sealed interface HomeCardOperation {
  */
 @Composable
 fun HomeGrid(
+    onPlay: (Version) -> Unit,
+    onVersions: () -> Unit,
     state: CardGridState,
     isVisible: Boolean,
     modifier: Modifier = Modifier
@@ -206,6 +212,11 @@ fun HomeGrid(
                 .padding(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            LaunchPanel(
+                onPlay = onPlay,
+                onVersions = onVersions,
+                modifier = Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 6.dp)
+            )
             val systemCards = HomeCards.systemCards()
             if (!systemCards.isEmpty()) {
                 Column(
@@ -230,7 +241,8 @@ fun HomeGrid(
                 contentColor = onCardColor(),
                 cardBackground = { base ->
                     base.backgroundGlass(
-                        blur = LauncherSettings.backgroundBlur.state,
+                        blur = if (RendererSettings.performanceProfile.state == PerformanceProfile.MAX) 0
+                            else LauncherSettings.backgroundBlur.state,
                         color = cardColor(),
                         enabled = true
                     )

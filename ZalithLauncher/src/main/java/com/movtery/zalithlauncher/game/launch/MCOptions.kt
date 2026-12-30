@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.game.launch
 
+import com.movtery.zalithlauncher.game.performance.PerformanceProfile
+import com.movtery.zalithlauncher.game.performance.VideoOverrides
+
 import android.content.Context
 import android.os.Build
 import android.os.FileObserver
@@ -38,6 +41,7 @@ object MCOptions {
     private val parameterMap = ConcurrentHashMap<String, String>()
     private var fileObserver: FileObserver? = null
     private lateinit var version: Version
+    private var optionsLoaded = false
 
     private val _refreshKey = MutableStateFlow(false)
     /** options.txt 文件刷新 */
@@ -77,6 +81,7 @@ object MCOptions {
 
     private fun loadInternal() {
         val optionsFile = getOptionsFile()
+        optionsLoaded = false
         runCatching {
             val newMap = optionsFile.readLines()
                 .mapNotNull { line ->
@@ -87,6 +92,7 @@ object MCOptions {
 
             parameterMap.clear()
             parameterMap.putAll(newMap)
+            optionsLoaded = true
 
             _refreshKey.update { it.not() }
         }.onFailure {
@@ -115,12 +121,29 @@ object MCOptions {
 
     fun containsKey(key: String): Boolean = parameterMap.containsKey(key)
 
-    fun save() {
+    fun save() = saveInternal(null, PerformanceProfile.ORIGINAL)
+
+    fun saveForLaunch(context: Context, profile: PerformanceProfile) =
+        saveInternal(context.filesDir, profile)
+
+    private fun saveInternal(root: File?, profile: PerformanceProfile) {
         synchronized(lock) {
+            if (!optionsLoaded) return
             getOptionsFile().takeIf { it.exists() }?.let { file ->
                 try {
                     fileObserver?.stopWatching()
-                    writeFileAtomically(file)
+                    val journal = root?.let {
+                        runCatching {
+                            val backup = VideoOverrides.journal(it, version.getGameDir())
+                            VideoOverrides.prepare(backup, profile, parameterMap)
+                            backup
+                        }.onFailure {
+                            Logger.warning(TAG, "Skipping video overrides because the backup is unavailable", it)
+                        }.getOrNull()
+                    }
+                    if (writeFileAtomically(file) && profile == PerformanceProfile.ORIGINAL) {
+                        journal?.delete()
+                    }
                 } finally {
                     fileObserver?.startWatching()
                 }
@@ -128,19 +151,21 @@ object MCOptions {
         }
     }
 
-    private fun writeFileAtomically(targetFile: File) {
+    private fun writeFileAtomically(targetFile: File): Boolean {
         val tempFile = File(targetFile.parent, "${targetFile.name}.tmp").apply {
             deleteOnExit()
         }
 
-        runCatching {
+        return runCatching {
             tempFile.writeText(
                 parameterMap.entries.joinToString("\n") { "${it.key}:${it.value}" }
             )
-            tempFile.renameTo(targetFile)
-        }.onFailure {
+            check(tempFile.renameTo(targetFile)) { "Could not replace options.txt" }
+            true
+        }.getOrElse {
             Logger.error(TAG, "Failed to save options.txt!", it)
             tempFile.delete()
+            false
         }
     }
 

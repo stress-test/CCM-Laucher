@@ -1,3 +1,46 @@
+# CCM Launcher 2
+
+Bản chỉnh sửa không chính thức của [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2), do [stress-test](https://github.com/stress-test/CCM-Laucher) duy trì. Mã nguồn giữ nguyên [giấy phép GPL-3.0](LICENSE) và thông tin bản quyền của MovTery cùng các tác giả đóng góp.
+
+## Chọn hiệu năng
+
+Chạm vào nút có biểu tượng tên lửa ở trang chủ hoặc trong phần cài đặt trình kết xuất. Chọn chế độ và nhấn **Áp dụng cho lần chơi tới**. Giới hạn áp dụng cho cả chiều rộng và chiều cao của game, không thay đổi kích thước giao diện Android.
+
+| Chế độ | Mức trần theo cạnh màn hình | Tầm nhìn tối đa | Đồ họa |
+|---|---:|---:|---|
+| Thủ công | Theo cài đặt | Theo cài đặt | Khôi phục các tùy chọn video đã lưu |
+| Cân bằng | 80% | 8 chunk | Giữ hiệu ứng và VSync |
+| Tốc độ | 65% | 5 chunk | Giảm hạt, tắt mây, bóng thực thể và VSync |
+| FPS tối đa (mặc định) | 50% | 3 chunk | Giảm thêm khoảng cách thực thể, trộn màu quần xã, mipmap và ánh sáng mịn |
+
+Ví dụ, khung hình 2400 × 1080 ở mức 50% còn 1200 × 540, tương đương 25% số điểm ảnh ban đầu. Bộ giới hạn giữ tỉ lệ, ưu tiên cạnh ngắn ít nhất 360 px và cạnh dài ít nhất 640 px khi có thể. Cài đặt vốn thấp hơn sẽ không bị tăng lên. Bản xem trước ước tính từ màn hình, vùng thực tế có thể thay đổi theo thanh hệ thống.
+
+Hai chế độ nhanh đặt tùy chọn maxFps của Minecraft ở 260 và tắt VSync trong game. Mod, phiên bản game, trình kết xuất, nhiệt độ và màn hình có thể ảnh hưởng đến kết quả. Nên chuyển về Cân bằng nếu máy nóng hoặc hình ảnh quá mờ.
+
+## Dữ liệu và thử nghiệm
+
+- Mỗi thư mục game có bản lưu riêng cho các mục video được CCM quản lý trong vùng dữ liệu riêng của ứng dụng. Chọn **Thủ công** và chạy lại đúng thư mục game để khôi phục trước khi xóa dữ liệu CCM. Những mục người chơi đã tự chỉnh khác với giá trị áp dụng được giữ lại khi khôi phục.
+- Để so sánh, bật nút nổi và hiển thị FPS, dùng cùng thế giới, cùng vị trí, cùng renderer, chờ tải xong chunk. Ghi FPS qua cùng một đoạn di chuyển trong 60 giây, sau đó kiểm tra lại sau 10 phút để phát hiện giảm hiệu năng do nhiệt.
+- Mã ứng dụng của bản debug là `io.github.stresstest.ccmlauncher.v2.debug`. Dữ liệu riêng của ứng dụng gốc không tự chuyển qua. Bản CCM không phân phối các văn bản thỏa thuận riêng của bản chính thức.
+
+## Build thử nghiệm ARM64
+
+Dùng JDK 21 và Android SDK theo [cấu hình mô-đun](ZalithLauncher/build.gradle.kts). Bộ kiểm thử chạy không cần tài khoản game.
+
+```bash
+git clone https://github.com/stress-test/CCM-Laucher.git
+cd CCM-Laucher
+bash gradlew -Darch=arm64 :ZalithLauncher:testDebugUnitTest --tests 'com.movtery.zalithlauncher.game.performance.*' :ZalithLauncher:assembleDebug
+```
+
+APK nằm trong `ZalithLauncher/build/outputs/apk/debug/`. Dùng thông tin OAuth, CurseForge và khóa ký của riêng bạn cho bản phân phối. Không đưa khóa bí mật vào kho mã.
+
+## Tài liệu gốc
+
+Phần dưới giữ nguyên các liên kết, thống kê và thông báo bản quyền của dự án gốc.
+
+---
+
 # Zalith Launcher 2
 ![Downloads](https://img.shields.io/github/downloads/ZalithLauncher/ZalithLauncher2/total)
 [![Sponsor](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors)](https://afdian.com/a/MovTery)

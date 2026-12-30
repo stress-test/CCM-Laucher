@@ -18,6 +18,9 @@
 
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
+import com.movtery.zalithlauncher.game.performance.PerformanceProfile
+import com.movtery.zalithlauncher.utils.rememberGameRenderSize
+
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -383,6 +386,15 @@ private fun GameActionContent(
             Column(
                 modifier = Modifier.fillMaxWidth()
             ) {
+                if (RendererSettings.performanceProfile.state != PerformanceProfile.ORIGINAL) {
+                    val effective = rememberGameRenderSize(getRealScreenSize(context))
+                    Text(
+                        text = stringResource(R.string.ccm_limit, effective.width, effective.height),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = contentColor,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
                 // 分辨率规则
                 MenuListLayout(
                     modifier = Modifier.fillMaxWidth(),

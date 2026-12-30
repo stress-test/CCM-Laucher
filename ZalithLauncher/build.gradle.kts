@@ -233,7 +233,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = zalithPackageName
+        applicationId = "io.github.stresstest.ccmlauncher"
         applicationIdSuffix = ".v2"
         minSdk = 26
         targetSdk = 34

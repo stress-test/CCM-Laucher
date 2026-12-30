@@ -18,10 +18,14 @@
 
 package com.movtery.zalithlauncher.setting
 
+import com.movtery.zalithlauncher.game.performance.PerformanceProfile
+
 import com.movtery.zalithlauncher.game.version.installed.GraphicsApi
 import com.movtery.zalithlauncher.setting.enums.ResolutionRule
 
 object RendererSettings : SettingsRegistry() {
+    val performanceProfile = enumSetting("ccmPerformanceProfile", PerformanceProfile.MAX)
+
     /**
      * 全局渲染器
      */

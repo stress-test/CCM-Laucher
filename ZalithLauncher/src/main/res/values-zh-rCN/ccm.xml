@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ccm_unofficial_version">非官方修改版</string>
+    <string name="ccm_welcome">CCM Launcher 2</string>
+    <string name="ccm_choose">游戏性能</string>
+    <string name="ccm_original">手动</string>
+    <string name="ccm_balanced">均衡</string>
+    <string name="ccm_fast">流畅</string>
+    <string name="ccm_max">极致帧率</string>
+    <string name="ccm_original_info">恢复之前的分辨率和画面设置。</string>
+    <string name="ccm_balanced_info">最多 8 区块，保留特效和垂直同步。</string>
+    <string name="ccm_fast_info">最多 5 区块，减少粒子，关闭云和垂直同步。</string>
+    <string name="ccm_max_info">最多 3 区块，最低特效，画面可能变模糊且设备可能发热。</string>
+    <string name="ccm_fps">在悬浮球显示帧率</string>
+    <string name="ccm_apply">下次启动生效</string>
+    <string name="ccm_close">关闭</string>
+    <string name="ccm_note">比例限制适用于宽和高，保留更低的设置。估算值仅指像素。</string>
+    <string name="ccm_estimate">约 %1$d × %2$d · 减少 %3$d%% 像素</string>
+    <string name="ccm_limit">当前约 %1$d × %2$d，在启动器中选择手动可解除限制。</string>
+</resources>

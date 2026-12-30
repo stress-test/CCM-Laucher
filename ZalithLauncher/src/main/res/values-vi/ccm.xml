@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ccm_unofficial_version">Bản chỉnh sửa không chính thức</string>
+    <string name="ccm_welcome">CCM Launcher 2</string>
+    <string name="ccm_choose">Hiệu năng trò chơi</string>
+    <string name="ccm_original">Thủ công</string>
+    <string name="ccm_balanced">Cân bằng</string>
+    <string name="ccm_fast">Tốc độ</string>
+    <string name="ccm_max">FPS tối đa</string>
+    <string name="ccm_original_info">Dùng độ phân giải đã đặt và khôi phục đồ họa cũ.</string>
+    <string name="ccm_balanced_info">Tối đa 8 chunk. Giữ hiệu ứng và VSync.</string>
+    <string name="ccm_fast_info">Tối đa 5 chunk. Giảm hạt, tắt mây và VSync.</string>
+    <string name="ccm_max_info">Tối đa 3 chunk, giảm mạnh hiệu ứng. Ảnh có thể mờ hơn và máy có thể nóng hơn.</string>
+    <string name="ccm_fps">Hiện FPS trên nút nổi</string>
+    <string name="ccm_apply">Áp dụng cho lần chơi tới</string>
+    <string name="ccm_close">Đóng</string>
+    <string name="ccm_note">Giới hạn áp dụng cho cả chiều rộng và chiều cao. Giữ mức thấp hơn bạn đã đặt. Ước tính chỉ tính số điểm ảnh.</string>
+    <string name="ccm_estimate">≈ %1$d × %2$d · giảm %3$d%% điểm ảnh</string>
+    <string name="ccm_limit">Đang giới hạn ở khoảng %1$d × %2$d. Chọn Thủ công trong launcher để bỏ giới hạn.</string>
+</resources>

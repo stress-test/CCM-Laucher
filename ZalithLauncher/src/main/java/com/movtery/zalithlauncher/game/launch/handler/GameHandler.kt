@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.game.launch.handler
 
+import com.movtery.zalithlauncher.setting.RendererSettings
+
 import android.app.Activity
 import android.view.KeyEvent
 import android.view.Surface
@@ -129,7 +131,7 @@ class GameHandler(
             }
 
             loadLanguage(version.getVersionInfo()!!.minecraftVersion)
-            save()
+            saveForLaunch(activity, RendererSettings.performanceProfile.flow.value)
         }
 
         super.execute(surface, screenSize, scope)

@@ -18,6 +18,13 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.runtime.DisposableEffect
+import com.movtery.zalithlauncher.game.performance.PerformanceProfile
+import com.movtery.zalithlauncher.setting.RendererSettings
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -225,6 +232,7 @@ fun LauncherScreen(
                             onLaunchGame(version)
                         },
                         onQuickPlayServer = onQuickPlayServer,
+                        onOpenVersions = toVersionManageScreen,
                         onOpenVersionSettings = navigateToVersions
                     )
                 }
@@ -271,6 +279,7 @@ private fun ContentMenu(
     isVisible: Boolean,
     onLaunchGame: (Version) -> Unit,
     onQuickPlayServer: (Version?, String) -> Unit,
+    onOpenVersions: () -> Unit,
     onOpenVersionSettings: (Version) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -283,6 +292,8 @@ private fun ContentMenu(
         LocalServerCardQuickPlay provides onQuickPlayServer
     ) {
         HomeGrid(
+            onPlay = onLaunchGame,
+            onVersions = onOpenVersions,
             state = gridState,
             isVisible = isVisible,
             modifier = modifier
@@ -513,8 +524,24 @@ private fun VersionsContent(
 @Composable
 private fun PetModelContent(
     dockedSide: ActionMenuSide,
+    isVisible: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val owner = LocalLifecycleOwner.current
+    var resumed by remember(owner) { mutableStateOf(owner.lifecycle.currentState == Lifecycle.State.RESUMED) }
+    DisposableEffect(owner) {
+        val observer = LifecycleEventObserver { _, _ ->
+            resumed = owner.lifecycle.currentState == Lifecycle.State.RESUMED
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    // Release the preview controller when the VM is in front or this page is hidden.
+    if (!isVisible || !resumed) {
+        Box(modifier)
+        return
+    }
+    val lowMotion = RendererSettings.performanceProfile.state == PerformanceProfile.MAX
     val account by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
     val refreshWardrobe by AccountsManager.refreshWardrobe.collectAsStateWithLifecycle()
     val skinRevision by AccountSkinStore.revision.collectAsStateWithLifecycle()
@@ -555,7 +582,8 @@ private fun PetModelContent(
         arm = armModel,
         yaw = yaw,
         lightAzimuth = lightAzimuth,
-        animation = PetAnimation.Idle,
+        animation = if (lowMotion) null else PetAnimation.Idle,
+        gazeEnabled = !lowMotion,
         tapReaction = PetTapReaction.Interact,
         dragYaw = false
     )
@@ -563,6 +591,7 @@ private fun PetModelContent(
 
 @Composable
 private fun ActionMenuContent(
+    isVisible: Boolean,
     modifier: Modifier = Modifier,
     dockedSide: ActionMenuSide,
     onLaunchGame: (Version?) -> Unit,
@@ -582,6 +611,7 @@ private fun ActionMenuContent(
         val (versionLayout, petModel) = createRefs()
 
         PetModelContent(
+            isVisible = isVisible,
             modifier = Modifier
                 .fillMaxWidth()
                 .constrainAs(petModel) {
@@ -726,6 +756,7 @@ private fun ActionMenu(
     val ctx = rememberAnimatedContext(isVisible = isVisible)
 
     ActionMenuContent(
+        isVisible = isVisible,
         modifier = modifier
             .graphicsLayer {
                 val scale = pickUpScale()
